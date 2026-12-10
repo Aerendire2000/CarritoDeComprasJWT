@@ -1,0 +1,38 @@
+@host = http://localhost:5012
+@token = pega_aqui_el_token
+
+### Catalogo (no necesita token)
+GET {{host}}/api/productos/catalogo
+
+### Registro (1 = Cliente, 2 = Administrador)
+POST {{host}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "email": "cliente@test.com",
+  "password": "Cliente123",
+  "rolId": 1
+}
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "cliente@test.com",
+  "password": "Cliente123"
+}
+
+### Agregar al carrito
+POST {{host}}/api/carrito/agregar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productoId": 1,
+  "cantidad": 2
+}
+
+### Ver mi carrito
+GET {{host}}/api/carrito/mis-items
+Authorization: Bearer {{token}}
