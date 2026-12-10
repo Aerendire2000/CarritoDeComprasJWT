@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="CarritoDeComprasJWT.Core/CarritoDeComprasJWT.Core.csproj" />
+  <Project Path="CarritoDeComprasJWT.Infrastructure/CarritoDeComprasJWT.Infrastructure.csproj" />
   <Project Path="CarritoDeComprasJWT/CarritoDeComprasJWT.csproj" />
 </Solution>

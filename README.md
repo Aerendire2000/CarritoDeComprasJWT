@@ -1,33 +1,58 @@
-# CarritoDeComprasJWT - Sesiones 5, 6 y 7
+# CarritoDeComprasJWT - Sesiones 5 a 8
 
-Ejercicio Modulo 3 - Sesiones 5, 6 y 7: implementacion de interfaces siguiendo SOLID, capa de servicio y patron repositorio, sobre el proyecto base CarritoDeComprasJWT.
+Ejercicio Modulo 3 sobre el proyecto base CarritoDeComprasJWT: interfaces siguiendo SOLID, capa de servicio y patron repositorio (sesiones 5 y 6), API externa (sesion 7), documentacion en Swagger y separacion fisica en proyectos (sesion 8).
 
-## Organizacion
+## Organizacion (separacion fisica)
+
+La solucion `CarritoDeComprasJWT.slnx` tiene 3 proyectos:
 
 ```
-CarritoDeComprasJWT/
-  Core/            -> C# puro: Models, DTOs, Interfaces y Services (logica de negocio)
-  Infrastructure/  -> Data (AppDbContext), Migrations, Repositories (EF Core + Dapper) y TokenService (JWT)
-  API/             -> Controllers
-  Program.cs       -> registro de dependencias
+CarritoDeComprasJWT.Core/            -> biblioteca de clases, C# puro sin paquetes NuGet
+  Models, DTOs, Interfaces, Services (logica de negocio)
+CarritoDeComprasJWT.Infrastructure/  -> biblioteca de clases, referencia a Core
+  Data (AppDbContext), Migrations, Repositories (EF Core + Dapper),
+  Services (TokenService JWT), Pagos, ExternalApis
+CarritoDeComprasJWT/                 -> Web API, referencia a Core e Infrastructure
+  Controllers, Program.cs (registro de dependencias), appsettings.json
 ```
+
+Core no depende de nadie, Infrastructure implementa las interfaces de Core y la API solo usa las interfaces.
 
 ## Interfaces
 
-- `ICarritoRepository` (repositorio): `ObtenerPorUsuarioAsync`, `AgregarItemAsync`, `ActualizarCantidadAsync`, `EliminarItemAsync`.
+- `ICarritoRepository` (repositorio): `ObtenerPorUsuarioAsync`, `AgregarItemAsync`, `ActualizarCantidadAsync`, `EliminarItemAsync`, `VaciarCarritoAsync`.
 - `ICarritoService` (adicional 1): capa de servicio, valida que el producto exista y que haya stock.
 - `IProductoRepository` (adicional 2): catalogo con Dapper y eliminar producto con EF Core.
 - `ITokenService`: genera el JWT fuera del AuthController.
 - `IPasarelaPago`: pago del carrito con dos implementaciones, `PagoYapeService` (limite S/ 500) y `PagoTarjetaService`. Se registran con keyed services (`AddKeyedScoped` con clave `yape` y `tarjeta`) y el controlador pide cada una con `[FromKeyedServices]`.
-- `ICuponService`: cupones de descuento `BOOTCAMP10` (10%) y `NAVIDAD20` (20%). Se registra como `Singleton` porque los cupones no cambian; los repositorios y servicios que usan el `AppDbContext` son `Scoped`.
+- `ICuponService`: cupones de descuento `BOOTCAMP10` (10%) y `NAVIDAD20` (20%).
+- `ITipoCambioService` (API externa): consume https://open.er-api.com para mostrar el carrito en otra moneda. La URL y la API key van en la seccion `ExternalApis` del `appsettings.json` y se leen con `ExternalApisOptions` / `ProviderOptions` (esta API no pide key, por eso va vacia). Si la API no responde, el endpoint devuelve 503.
 
-- `ITipoCambioService` (API externa, sesion 7): consume https://open.er-api.com para mostrar el carrito en otra moneda. La URL y la API key van en la seccion `ExternalApis` del `appsettings.json` y se leen con `ExternalApisOptions` / `ProviderOptions` (esta API no pide key, por eso va vacia). Se registra con `AddHttpClient`, que la deja como `Transient`. Si la API no responde, el endpoint devuelve 503.
+Ciclos de vida usados: `Transient` para el cliente HTTP (`AddHttpClient`), `Scoped` para repositorios y servicios que usan el `AppDbContext`, `Singleton` para los cupones porque no cambian.
 
-Ciclos de vida usados: `Transient` para el cliente HTTP, `Scoped` para repositorios y servicios que usan el `AppDbContext`, `Singleton` para los cupones.
+## Documentacion en Swagger
 
-Endpoints nuevos: `GET api/carrito/mis-items/{moneda}` (ej: USD, EUR), `POST api/carrito/pagar/yape` y `POST api/carrito/pagar/tarjeta`. Si el pago se aprueba se vacia el carrito.
+- `GenerateDocumentationFile` activado en la API y en Core, y `IncludeXmlComments` en `Program.cs` para cargar los dos XML.
+- Comentarios `/// <summary>`, `<param>`, `<remarks>` y `<response>` en todos los endpoints.
+- `[ProducesResponseType]` con los codigos 200, 400, 401, 403, 404, 422 y 503 segun el endpoint.
+- Titulo y descripcion con `OpenApiInfo`, titulo de la pestaña con `DocumentTitle`.
+- Candado JWT: boton Authorize, se pega solo el token.
 
-Los controladores ya no usan el `AppDbContext` ni `SqlConnection` para el carrito y productos, solo reciben las interfaces (inversion de dependencias) y se registran en `Program.cs` con `AddScoped`.
+## Endpoints
+
+| Metodo | Ruta | Acceso |
+|---|---|---|
+| POST | api/auth/registro | publico |
+| POST | api/auth/login | publico |
+| GET | api/productos/catalogo | publico |
+| DELETE | api/productos/{id} | Administrador |
+| GET | api/carrito/mis-items | Cliente |
+| GET | api/carrito/mis-items/{moneda} | Cliente |
+| POST | api/carrito/agregar | Cliente |
+| PUT | api/carrito/actualizar-cantidad/{productoId} | Cliente |
+| DELETE | api/carrito/remover/{productoId} | Cliente |
+| POST | api/carrito/pagar/yape | Cliente |
+| POST | api/carrito/pagar/tarjeta | Cliente |
 
 ## Cambios al proyecto base
 
@@ -38,4 +63,10 @@ Los controladores ya no usan el `AppDbContext` ni `SqlConnection` para el carrit
 
 ## Ejecutar
 
-Revisar la cadena de conexion en `appsettings.json` (uso LocalDB). Al iniciar se aplica la migracion y se crea la base de datos.
+Revisar la cadena de conexion en `CarritoDeComprasJWT/appsettings.json` (uso LocalDB). Ejecutar el proyecto `CarritoDeComprasJWT`; al iniciar se aplica la migracion y se crea la base de datos. Swagger abre en `/swagger`.
+
+Para crear migraciones nuevas:
+
+```
+dotnet ef migrations add NombreMigracion --project CarritoDeComprasJWT.Infrastructure --startup-project CarritoDeComprasJWT
+```

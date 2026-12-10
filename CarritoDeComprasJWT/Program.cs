@@ -7,6 +7,7 @@ using CarritoDeComprasJWT.Infrastructure.Repositories;
 using CarritoDeComprasJWT.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Diagnostics;
+using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -24,6 +25,19 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(config =>
 {
+    // titulo y descripcion que se ven arriba en Swagger UI
+    config.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "API Carrito de Compras",
+        Version = "v1",
+        Description = "Catalogo de productos, carrito con JWT, pagos con Yape o tarjeta y conversion de moneda."
+    });
+
+    // comentarios XML (///) de la API y del Core para que salgan las descripciones
+    var xmlApi = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    config.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlApi));
+    config.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "CarritoDeComprasJWT.Core.xml"));
+
     // Permite introducir un token JWT desde la interfaz de Swagger.
     config.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -119,7 +133,10 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(config =>
+    {
+        config.DocumentTitle = "Docs - Carrito API";
+    });
 }
 
 // Redirige las peticiones HTTP a HTTPS.
