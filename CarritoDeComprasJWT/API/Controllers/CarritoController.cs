@@ -32,6 +32,22 @@ namespace CarritoDeComprasJWT.API.Controllers
             return Ok(carrito);
         }
 
+        // usa la API externa de tipo de cambio, ej: api/carrito/mis-items/USD
+        [HttpGet("mis-items/{moneda}")]
+        public async Task<IActionResult> VerMiCarritoEnMoneda(string moneda, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var (carrito, error) = await _carritoService.VerCarritoEnMonedaAsync(UsuarioId, moneda, cancellationToken);
+                if (error != null) return BadRequest(error);
+                return Ok(carrito);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, "No se pudo consultar el tipo de cambio, intenta mas tarde.");
+            }
+        }
+
         [HttpPost("agregar")]
         public async Task<IActionResult> AgregarProducto([FromBody] AgregarItemDTO dto)
         {

@@ -1,6 +1,7 @@
 using CarritoDeComprasJWT.Core.Interfaces;
 using CarritoDeComprasJWT.Core.Services;
 using CarritoDeComprasJWT.Infrastructure.Data;
+using CarritoDeComprasJWT.Infrastructure.ExternalApis;
 using CarritoDeComprasJWT.Infrastructure.Pagos;
 using CarritoDeComprasJWT.Infrastructure.Repositories;
 using CarritoDeComprasJWT.Infrastructure.Services;
@@ -52,6 +53,14 @@ builder.Services.AddSingleton<ICuponService, CuponService>();
 // Keyed services: varias implementaciones de la misma interfaz, cada una con su clave
 builder.Services.AddKeyedScoped<IPasarelaPago, PagoYapeService>("yape");
 builder.Services.AddKeyedScoped<IPasarelaPago, PagoTarjetaService>("tarjeta");
+
+// APIs externas: las URL y API keys se leen de la seccion "ExternalApis" del appsettings
+builder.Services.Configure<ExternalApisOptions>(builder.Configuration.GetSection(ExternalApisOptions.SectionName));
+// AddHttpClient registra el servicio como Transient y reutiliza las conexiones HTTP
+builder.Services.AddHttpClient<ITipoCambioService, TipoCambioService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 
 // Obtiene la clave usada para firmar y validar los tokens JWT.
 var key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!);

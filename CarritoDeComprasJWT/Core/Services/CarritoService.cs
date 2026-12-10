@@ -11,13 +11,15 @@ namespace CarritoDeComprasJWT.Core.Services
         private readonly ICarritoRepository _carritoRepository;
         private readonly IProductoRepository _productoRepository;
         private readonly ICuponService _cuponService;
+        private readonly ITipoCambioService _tipoCambioService;
 
         public CarritoService(ICarritoRepository carritoRepository, IProductoRepository productoRepository,
-            ICuponService cuponService)
+            ICuponService cuponService, ITipoCambioService tipoCambioService)
         {
             _carritoRepository = carritoRepository;
             _productoRepository = productoRepository;
             _cuponService = cuponService;
+            _tipoCambioService = tipoCambioService;
         }
 
         public async Task<CarritoResumenDTO> VerCarritoAsync(int usuarioId)
@@ -28,6 +30,27 @@ namespace CarritoDeComprasJWT.Core.Services
                 TotalAPagar = items.Sum(i => i.Subtotal),
                 Detalle = items
             };
+        }
+
+        public async Task<(CarritoEnMonedaDTO? Carrito, string? Error)> VerCarritoEnMonedaAsync(int usuarioId, string moneda, CancellationToken cancellationToken)
+        {
+            var carrito = await VerCarritoAsync(usuarioId);
+            if (!carrito.Detalle.Any())
+                return (null, "Tu carrito está vacío.");
+
+            var tipoCambio = await _tipoCambioService.ObtenerTipoCambioAsync(moneda, cancellationToken);
+            if (tipoCambio == null)
+                return (null, $"La moneda {moneda} no existe.");
+
+            var resultado = new CarritoEnMonedaDTO
+            {
+                Moneda = moneda.ToUpper(),
+                TipoCambio = tipoCambio.Value,
+                TotalSoles = carrito.TotalAPagar,
+                TotalConvertido = Math.Round(carrito.TotalAPagar * tipoCambio.Value, 2),
+                Detalle = carrito.Detalle
+            };
+            return (resultado, null);
         }
 
         public async Task<ResultadoServicio> AgregarProductoAsync(int usuarioId, AgregarItemDTO dto)

@@ -54,3 +54,7 @@ Content-Type: application/json
 {
   "cupon": null
 }
+
+### Ver mi carrito en otra moneda (API externa de tipo de cambio)
+GET {{host}}/api/carrito/mis-items/USD
+Authorization: Bearer {{token}}

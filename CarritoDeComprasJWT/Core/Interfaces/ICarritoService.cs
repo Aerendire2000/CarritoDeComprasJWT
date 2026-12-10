@@ -6,6 +6,7 @@ namespace CarritoDeComprasJWT.Core.Interfaces
     public interface ICarritoService
     {
         Task<CarritoResumenDTO> VerCarritoAsync(int usuarioId);
+        Task<(CarritoEnMonedaDTO? Carrito, string? Error)> VerCarritoEnMonedaAsync(int usuarioId, string moneda, CancellationToken cancellationToken);
         Task<ResultadoServicio> AgregarProductoAsync(int usuarioId, AgregarItemDTO dto);
         Task<ResultadoServicio> ActualizarCantidadAsync(int usuarioId, int productoId, int nuevaCantidad);
         Task<ResultadoServicio> RemoverProductoAsync(int usuarioId, int productoId);
