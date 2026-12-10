@@ -81,6 +81,16 @@ namespace CarritoDeComprasJWT.Infrastructure.Repositories
             return true;
         }
 
+        public async Task VaciarCarritoAsync(int usuarioId)
+        {
+            var items = await _context.CarritoItems
+                .Where(i => i.Carrito.UsuarioId == usuarioId)
+                .ToListAsync();
+
+            _context.CarritoItems.RemoveRange(items);
+            await _context.SaveChangesAsync();
+        }
+
         private async Task<CarritoItem?> BuscarItemAsync(int usuarioId, int productoId)
         {
             return await _context.CarritoItems

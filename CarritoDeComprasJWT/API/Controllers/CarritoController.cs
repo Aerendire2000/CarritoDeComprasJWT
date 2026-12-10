@@ -53,6 +53,30 @@ namespace CarritoDeComprasJWT.API.Controllers
             return Responder(resultado);
         }
 
+        // Inyeccion selectiva: [FromKeyedServices] pide la implementacion por su clave
+        [HttpPost("pagar/yape")]
+        public async Task<IActionResult> PagarConYape([FromBody] PagarCarritoDTO dto,
+            [FromKeyedServices("yape")] IPasarelaPago pasarela)
+        {
+            return await Pagar(dto, pasarela);
+        }
+
+        [HttpPost("pagar/tarjeta")]
+        public async Task<IActionResult> PagarConTarjeta([FromBody] PagarCarritoDTO dto,
+            [FromKeyedServices("tarjeta")] IPasarelaPago pasarela)
+        {
+            return await Pagar(dto, pasarela);
+        }
+
+        private async Task<IActionResult> Pagar(PagarCarritoDTO dto, IPasarelaPago pasarela)
+        {
+            var (comprobante, error) = await _carritoService.PagarAsync(UsuarioId, dto.Cupon, pasarela);
+            if (error != null) return BadRequest(error);
+            if (!comprobante!.Aprobado) return UnprocessableEntity(comprobante);
+
+            return Ok(comprobante);
+        }
+
         private IActionResult Responder(ResultadoServicio resultado)
         {
             if (resultado.Exito) return Ok(new { resultado.Mensaje });

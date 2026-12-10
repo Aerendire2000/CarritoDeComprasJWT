@@ -1,6 +1,7 @@
 using CarritoDeComprasJWT.Core.Interfaces;
 using CarritoDeComprasJWT.Core.Services;
 using CarritoDeComprasJWT.Infrastructure.Data;
+using CarritoDeComprasJWT.Infrastructure.Pagos;
 using CarritoDeComprasJWT.Infrastructure.Repositories;
 using CarritoDeComprasJWT.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,13 @@ builder.Services.AddScoped<ICarritoRepository, CarritoRepository>();
 builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
 builder.Services.AddScoped<ICarritoService, CarritoService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+
+// Singleton: una sola instancia para toda la app (los cupones no cambian)
+builder.Services.AddSingleton<ICuponService, CuponService>();
+
+// Keyed services: varias implementaciones de la misma interfaz, cada una con su clave
+builder.Services.AddKeyedScoped<IPasarelaPago, PagoYapeService>("yape");
+builder.Services.AddKeyedScoped<IPasarelaPago, PagoTarjetaService>("tarjeta");
 
 // Obtiene la clave usada para firmar y validar los tokens JWT.
 var key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!);

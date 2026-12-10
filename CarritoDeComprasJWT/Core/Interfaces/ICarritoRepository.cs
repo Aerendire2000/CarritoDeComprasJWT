@@ -10,5 +10,6 @@ namespace CarritoDeComprasJWT.Core.Interfaces
         Task AgregarItemAsync(int usuarioId, int productoId, int cantidad);
         Task<bool> ActualizarCantidadAsync(int usuarioId, int productoId, int nuevaCantidad);
         Task<bool> EliminarItemAsync(int usuarioId, int productoId);
+        Task VaciarCarritoAsync(int usuarioId);
     }
 }

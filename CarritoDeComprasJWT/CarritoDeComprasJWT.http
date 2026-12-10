@@ -36,3 +36,21 @@ Content-Type: application/json
 ### Ver mi carrito
 GET {{host}}/api/carrito/mis-items
 Authorization: Bearer {{token}}
+
+### Pagar con Yape (cupones: BOOTCAMP10, NAVIDAD20)
+POST {{host}}/api/carrito/pagar/yape
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cupon": "BOOTCAMP10"
+}
+
+### Pagar con tarjeta
+POST {{host}}/api/carrito/pagar/tarjeta
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cupon": null
+}

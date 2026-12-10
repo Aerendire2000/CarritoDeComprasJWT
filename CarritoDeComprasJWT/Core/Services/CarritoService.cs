@@ -10,11 +10,14 @@ namespace CarritoDeComprasJWT.Core.Services
     {
         private readonly ICarritoRepository _carritoRepository;
         private readonly IProductoRepository _productoRepository;
+        private readonly ICuponService _cuponService;
 
-        public CarritoService(ICarritoRepository carritoRepository, IProductoRepository productoRepository)
+        public CarritoService(ICarritoRepository carritoRepository, IProductoRepository productoRepository,
+            ICuponService cuponService)
         {
             _carritoRepository = carritoRepository;
             _productoRepository = productoRepository;
+            _cuponService = cuponService;
         }
 
         public async Task<CarritoResumenDTO> VerCarritoAsync(int usuarioId)
@@ -64,6 +67,34 @@ namespace CarritoDeComprasJWT.Core.Services
             return eliminado
                 ? ResultadoServicio.Ok("Producto eliminado del carrito.")
                 : ResultadoServicio.NoExiste("El producto no está en tu carrito.");
+        }
+    
+        public async Task<(ComprobanteDTO? Comprobante, string? Error)> PagarAsync(int usuarioId, string? cupon, IPasarelaPago pasarela)
+        {
+            var items = await _carritoRepository.ObtenerPorUsuarioAsync(usuarioId);
+            if (!items.Any())
+                return (null, "Tu carrito está vacío.");
+
+            decimal subtotal = items.Sum(i => i.Subtotal);
+            decimal descuento = 0;
+
+            if (!string.IsNullOrWhiteSpace(cupon))
+            {
+                var montoCupon = _cuponService.CalcularDescuento(cupon, subtotal);
+                if (montoCupon == null)
+                    return (null, $"El cupón {cupon} no es válido.");
+                descuento = montoCupon.Value;
+            }
+
+            var comprobante = await pasarela.ProcesarCobroAsync(subtotal - descuento);
+            comprobante.Subtotal = subtotal;
+            comprobante.Descuento = descuento;
+
+            // si el pago se aprobo se vacia el carrito
+            if (comprobante.Aprobado)
+                await _carritoRepository.VaciarCarritoAsync(usuarioId);
+
+            return (comprobante, null);
         }
     }
 }
