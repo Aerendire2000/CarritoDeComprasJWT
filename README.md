@@ -41,11 +41,11 @@ Ciclos de vida usados: `Transient` para el cliente HTTP (`AddHttpClient`), `Scop
 
 ## Pruebas unitarias (sesion 11)
 
-Proyecto `CarritoDeComprasJWT.Tests` con xUnit y Moq. Son 20 casos distintos (25 ejecuciones porque los `[Theory]` corren una vez por cada `[InlineData]`). Todas siguen el patron Arrange - Act - Assert y no usan base de datos ni internet: los repositorios, el cupon, el tipo de cambio y la pasarela se reemplazan con `Mock<>`.
+Proyecto `CarritoDeComprasJWT.Tests` con xUnit y Moq. Son 21 casos distintos (28 ejecuciones porque los `[Theory]` corren una vez por cada `[InlineData]`). Todas siguen el patron Arrange - Act - Assert y no usan base de datos ni internet: los repositorios, el cupon, el tipo de cambio y la pasarela se reemplazan con `Mock<>`.
 
 | Clase | Que se prueba |
 |---|---|
-| `CarritoServiceTests` | total del carrito, carrito vacio, producto que no existe, stock suficiente, stock insuficiente sumando lo que ya esta en el carrito, actualizar cantidad mayor al stock, producto que no esta en el carrito, remover, pagar con carrito vacio, cupon invalido, cupon valido (cobra con descuento y vacia el carrito), pago rechazado (no vacia el carrito), conversion de moneda con redondeo, moneda que no existe y que no se llame a la API externa si el carrito esta vacio |
+| `CarritoServiceTests` | total del carrito, carrito vacio, cantidad invalida (0, -1 y -5 con `[Theory]`), producto que no existe, stock suficiente, stock insuficiente sumando lo que ya esta en el carrito, actualizar cantidad mayor al stock, producto que no esta en el carrito, remover, pagar con carrito vacio, cupon invalido, cupon valido (cobra con descuento y vacia el carrito), pago rechazado (no vacia el carrito), conversion de moneda con redondeo, moneda que no existe y que no se llame a la API externa si el carrito esta vacio |
 | `CuponServiceTests` | cupones validos (sin importar mayusculas) y cupon que no existe |
 | `PagoYapeServiceTests` | montos hasta S/ 500 aprobados y mayor a S/ 500 rechazado sin cobrar |
 | `PagoTarjetaServiceTests` | aprueba y genera el codigo `TRJ-XXXXXXXX` |

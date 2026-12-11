@@ -55,6 +55,10 @@ namespace CarritoDeComprasJWT.Core.Services
 
         public async Task<ResultadoServicio> AgregarProductoAsync(int usuarioId, AgregarItemDTO dto)
         {
+            // el DTO ya valida esto, pero el servicio tambien lo revisa por si se llama desde otro lado
+            if (dto.Cantidad <= 0)
+                return ResultadoServicio.Error("La cantidad debe ser mayor a cero.");
+
             var producto = await _productoRepository.ObtenerPorIdAsync(dto.ProductoId);
             if (producto == null)
                 return ResultadoServicio.NoExiste("El producto no existe.");

@@ -121,6 +121,20 @@ namespace CarritoDeComprasJWT.Tests
             _carritoRepo.Verify(r => r.AgregarItemAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(-5)]
+        public async Task AgregarProducto_CantidadInvalida_DevuelveErrorYNoConsultaNiGuarda(int cantidad)
+        {
+            var resultado = await _service.AgregarProductoAsync(UsuarioId, new AgregarItemDTO { ProductoId = 1, Cantidad = cantidad });
+
+            Assert.False(resultado.Exito);
+            Assert.Equal("La cantidad debe ser mayor a cero.", resultado.Mensaje);
+            _productoRepo.Verify(p => p.ObtenerPorIdAsync(It.IsAny<int>()), Times.Never);
+            _carritoRepo.Verify(r => r.AgregarItemAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+        }
+
         // ---------- Actualizar y remover ----------
 
         [Fact]
