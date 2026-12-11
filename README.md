@@ -1,10 +1,10 @@
-# CarritoDeComprasJWT - Sesiones 5 a 8
+# CarritoDeComprasJWT - Sesiones 5 a 8 y 11
 
-Ejercicio Modulo 3 sobre el proyecto base CarritoDeComprasJWT: interfaces siguiendo SOLID, capa de servicio y patron repositorio (sesiones 5 y 6), API externa (sesion 7), documentacion en Swagger y separacion fisica en proyectos (sesion 8).
+Ejercicio Modulo 3 sobre el proyecto base CarritoDeComprasJWT: interfaces siguiendo SOLID, capa de servicio y patron repositorio (sesiones 5 y 6), API externa (sesion 7), documentacion en Swagger y separacion fisica en proyectos (sesion 8) y pruebas unitarias con xUnit y Moq (sesion 11).
 
 ## Organizacion (separacion fisica)
 
-La solucion `CarritoDeComprasJWT.slnx` tiene 3 proyectos:
+La solucion `CarritoDeComprasJWT.slnx` tiene 4 proyectos:
 
 ```
 CarritoDeComprasJWT.Core/            -> biblioteca de clases, C# puro sin paquetes NuGet
@@ -14,6 +14,7 @@ CarritoDeComprasJWT.Infrastructure/  -> biblioteca de clases, referencia a Core
   Services (TokenService JWT), Pagos, ExternalApis
 CarritoDeComprasJWT/                 -> Web API, referencia a Core e Infrastructure
   Controllers, Program.cs (registro de dependencias), appsettings.json
+CarritoDeComprasJWT.Tests/           -> pruebas unitarias xUnit + Moq, referencia a Core e Infrastructure
 ```
 
 Core no depende de nadie, Infrastructure implementa las interfaces de Core y la API solo usa las interfaces.
@@ -37,6 +38,27 @@ Ciclos de vida usados: `Transient` para el cliente HTTP (`AddHttpClient`), `Scop
 - `[ProducesResponseType]` con los codigos 200, 400, 401, 403, 404, 422 y 503 segun el endpoint.
 - Titulo y descripcion con `OpenApiInfo`, titulo de la pestaña con `DocumentTitle`.
 - Candado JWT: boton Authorize, se pega solo el token.
+
+## Pruebas unitarias (sesion 11)
+
+Proyecto `CarritoDeComprasJWT.Tests` con xUnit y Moq. Son 20 casos distintos (25 ejecuciones porque los `[Theory]` corren una vez por cada `[InlineData]`). Todas siguen el patron Arrange - Act - Assert y no usan base de datos ni internet: los repositorios, el cupon, el tipo de cambio y la pasarela se reemplazan con `Mock<>`.
+
+| Clase | Que se prueba |
+|---|---|
+| `CarritoServiceTests` | total del carrito, carrito vacio, producto que no existe, stock suficiente, stock insuficiente sumando lo que ya esta en el carrito, actualizar cantidad mayor al stock, producto que no esta en el carrito, remover, pagar con carrito vacio, cupon invalido, cupon valido (cobra con descuento y vacia el carrito), pago rechazado (no vacia el carrito), conversion de moneda con redondeo, moneda que no existe y que no se llame a la API externa si el carrito esta vacio |
+| `CuponServiceTests` | cupones validos (sin importar mayusculas) y cupon que no existe |
+| `PagoYapeServiceTests` | montos hasta S/ 500 aprobados y mayor a S/ 500 rechazado sin cobrar |
+| `PagoTarjetaServiceTests` | aprueba y genera el codigo `TRJ-XXXXXXXX` |
+
+Con `Verify(..., Times.Once)` y `Times.Never` se comprueba que el repositorio o la pasarela se llamen solo cuando corresponde.
+
+Ejecutar desde la carpeta de la solucion:
+
+```
+dotnet test
+```
+
+o en Visual Studio: Prueba > Explorador de pruebas > Ejecutar todas.
 
 ## Endpoints
 
